@@ -16,15 +16,15 @@ a{color:var(--accent)}
 nav{position:sticky;top:0;z-index:5;background:rgba(15,23,32,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;gap:18px;padding:12px 20px;overflow-x:auto;white-space:nowrap}
 nav a{color:var(--mute);text-decoration:none;font-size:14px}nav a:hover{color:var(--ink)}
 section,footer{max-width:960px;margin:0 auto;padding:44px 20px}
-.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);--x:76%;--y:62%}
-.hero .bg,.hero .bgp{position:absolute;inset:0;background-size:auto 100%;background-position:right center;background-repeat:no-repeat}
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);--x:70%;--y:60%}
+.hero .bg,.hero .bgp{position:absolute;inset:0;background-size:cover;background-position:center}
 .hero .bg{background-image:url(assets/hero_gt.jpg)}
 .hero .bgp{background-image:url(assets/hero_pred.jpg);-webkit-mask-image:radial-gradient(circle 150px at var(--x) var(--y),#000 55%,transparent 100%);mask-image:radial-gradient(circle 150px at var(--x) var(--y),#000 55%,transparent 100%)}
-.hero .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,23,32,1) 0%,rgba(15,23,32,1) 52%,rgba(15,23,32,.6) 66%,rgba(15,23,32,0) 84%)}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,23,32,.93) 0%,rgba(15,23,32,.82) 45%,rgba(15,23,32,.35) 75%,rgba(15,23,32,.12) 100%)}
 .hero header{position:relative;max-width:960px;margin:0 auto;padding:70px 20px 80px}
 .hint{position:relative;max-width:960px;margin:0 auto;padding:0 20px 18px;color:var(--mute);font-size:13px}
 .hint i{color:var(--accent);font-style:normal}
-@media(max-width:800px){.hero .bg,.hero .bgp{background-size:cover;background-position:center}.hero .shade{background:rgba(15,23,32,.84)}}
+@media(max-width:800px){.hero .shade{background:rgba(15,23,32,.82)}}
 .eyebrow{color:var(--accent);font-size:13px;letter-spacing:.08em;text-transform:uppercase}
 h1{font-size:clamp(30px,5vw,46px);line-height:1.15;margin:.3em 0}
 h2{font-size:28px;margin:0 0 .6em;border-bottom:1px solid var(--line);padding-bottom:.3em}
@@ -48,12 +48,17 @@ ul{padding-left:1.2em}li{margin:.3em 0}
 .diagram{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:18px 0}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;flex:1 1 170px}
 .box small{display:block;color:var(--mute)}.box.a{border-color:var(--accent)}.box.b{border-color:var(--bad)}
+svg.dg{width:100%;height:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;margin:14px 0;min-width:720px}
+.scroll{overflow-x:auto}
+table.wrap td{white-space:normal}
+svg text{fill:#e8eef4;font-family:system-ui,sans-serif}svg .m{fill:#9db0c1}svg .t{font-weight:700}
+.k{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
 footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
 <nav>
-<a href="#abstract">Abstract</a><a href="#architecture">Architecture</a><a href="#data">Data</a><a href="#baselines">Baselines</a><a href="#results">Results</a><a href="#controls">Controls</a><a href="#efficiency">Efficiency</a><a href="#qualitative">Examples</a><a href="#limits">Limitations</a><a href="#links">Links</a>
+<a href="#abstract">Abstract</a><a href="#architecture">Architecture</a><a href="#pipeline">Pipeline</a><a href="#data">Data</a><a href="#baselines">Baselines</a><a href="#results">Results</a><a href="#controls">Controls</a><a href="#efficiency">Efficiency</a><a href="#qualitative">Examples</a><a href="#limits">Limitations</a><a href="#links">Links</a>
 </nav>
 
 <div class="hero" id="hero">
@@ -65,7 +70,7 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
 <div class="btns">
 <a class="btn fill" href="#results">Results</a>
 <a class="btn" href="#abstract">Abstract</a>
-<a class="btn" href="https://github.com/riyaguharoy/hybrid-microplastics-udm-net">Code on GitHub</a>
+<a class="btn" href="REPO_URL">Code on GitHub</a>
 </div>
 </header>
 <div class="hint">move the cursor: <i>ground truth</i> → <i>model prediction</i></div>
@@ -90,14 +95,94 @@ h.addEventListener('mousemove',mv);h.addEventListener('touchmove',mv,{passive:tr
 </section>
 
 <section id="architecture">
-<h2>Architecture</h2>
-<div class="diagram">
-<div class="box">Input patch<small>384 × 384, EfficientNetB3 + CBAM/SE</small></div>
-<div class="box">Shared encoder<small>multi-scale features</small></div>
-<div class="box a">Segmentation branch<small>U-Net++ decoder → mask</small></div>
-<div class="box b">Detection branch<small>DETR-style queries → boxes</small></div>
-</div>
-<p>Both branches are trained under one joint loss. At test time, each full-resolution image is cut into overlapping 384-pixel tiles with a stride of 192, the tile outputs are merged, and boxes are mapped back to image coordinates. Detection can also be read from the segmentation branch by taking the tight box around each connected component of the predicted mask.</p>
+<h2>System architecture</h2>
+<p>One shared EfficientNetB3 encoder feeds two task branches. Attention recalibrates each feature level before the branches use it. The segmentation branch reads all four levels, while the detection branch reads only the coarsest level (the finer levels were tested and did not help).</p>
+<div class="scroll"><svg class="dg" viewBox="0 0 1000 560" role="img" aria-label="UDM-Net architecture: shared EfficientNetB3 encoder with CBAM, U-Net++ segmentation branch and DETR-style detection branch">
+<defs><marker id="ar" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#9db0c1"/></marker></defs>
+<!-- input -->
+<rect x="14" y="215" width="110" height="90" rx="10" fill="#0f1720" stroke="#26384a"/>
+<text x="69" y="248" text-anchor="middle" class="t" font-size="14">Input</text><text x="69" y="268" text-anchor="middle" font-size="12" class="m">384 × 384 × 3</text><text x="69" y="286" text-anchor="middle" font-size="11" class="m">÷ 255</text>
+<line x1="124" y1="260" x2="156" y2="260" stroke="#9db0c1" marker-end="url(#ar)"/>
+<!-- encoder -->
+<rect x="158" y="40" width="250" height="480" rx="12" fill="none" stroke="#4cc9b0" stroke-dasharray="5 4"/>
+<text x="283" y="62" text-anchor="middle" class="t" font-size="14" style="fill:#4cc9b0">Shared encoder · EfficientNetB3 (ImageNet)</text>
+<g font-size="12">
+<rect x="172" y="80" width="120" height="76" rx="8" fill="#16212d" stroke="#26384a"/><text x="232" y="102" text-anchor="middle" class="t">F1 · stride 4</text><text x="232" y="120" text-anchor="middle" class="m">96 × 96 × 32</text><text x="232" y="138" text-anchor="middle" class="m">fine detail</text>
+<rect x="172" y="170" width="120" height="76" rx="8" fill="#16212d" stroke="#26384a"/><text x="232" y="192" text-anchor="middle" class="t">F2 · stride 8</text><text x="232" y="210" text-anchor="middle" class="m">48 × 48 × 48</text>
+<rect x="172" y="260" width="120" height="76" rx="8" fill="#16212d" stroke="#26384a"/><text x="232" y="282" text-anchor="middle" class="t">F3 · stride 16</text><text x="232" y="300" text-anchor="middle" class="m">24 × 24 × 136</text>
+<rect x="172" y="350" width="120" height="76" rx="8" fill="#16212d" stroke="#26384a"/><text x="232" y="372" text-anchor="middle" class="t">F4 · stride 32</text><text x="232" y="390" text-anchor="middle" class="m">12 × 12 × 384</text><text x="232" y="408" text-anchor="middle" class="m">semantic</text>
+<rect x="310" y="80" width="84" height="346" rx="8" fill="#16212d" stroke="#f2b84b"/><text x="352" y="238" text-anchor="middle" class="t" style="fill:#f2b84b">CBAM</text><text x="352" y="258" text-anchor="middle" class="m">channel +</text><text x="352" y="274" text-anchor="middle" class="m">spatial</text><text x="352" y="290" text-anchor="middle" class="m">attention</text><text x="352" y="306" text-anchor="middle" class="m">per level</text>
+</g>
+<g stroke="#9db0c1" marker-end="url(#ar)"><line x1="292" y1="118" x2="308" y2="118"/><line x1="292" y1="208" x2="308" y2="208"/><line x1="292" y1="298" x2="308" y2="298"/><line x1="292" y1="388" x2="308" y2="388"/></g>
+<text x="283" y="480" text-anchor="middle" font-size="12" class="m">taps at 4 depths, then attention</text>
+<text x="283" y="498" text-anchor="middle" font-size="12" class="m">SE attention and none were also tested</text>
+<!-- segmentation branch -->
+<rect x="456" y="40" width="540" height="200" rx="12" fill="none" stroke="#4cc9b0" stroke-dasharray="5 4"/>
+<text x="470" y="62" class="t" font-size="14" style="fill:#4cc9b0">Segmentation branch · U-Net++</text>
+<rect x="470" y="78" width="190" height="104" rx="8" fill="#16212d" stroke="#26384a"/>
+<text x="565" y="102" text-anchor="middle" class="t" font-size="13">Nested decoder</text><text x="565" y="122" text-anchor="middle" font-size="12" class="m">dense skip connections</text><text x="565" y="140" text-anchor="middle" font-size="12" class="m">base filters 64</text><text x="565" y="158" text-anchor="middle" font-size="12" class="m">uses F1 · F2 · F3 · F4</text>
+<line x1="660" y1="130" x2="690" y2="130" stroke="#9db0c1" marker-end="url(#ar)"/>
+<rect x="692" y="78" width="130" height="104" rx="8" fill="#16212d" stroke="#26384a"/>
+<text x="757" y="102" text-anchor="middle" class="t" font-size="13">1×1 conv + sigmoid</text><text x="757" y="124" text-anchor="middle" font-size="12" class="m">probability map</text><text x="757" y="142" text-anchor="middle" font-size="12" class="m">384 × 384</text><text x="757" y="160" text-anchor="middle" font-size="12" class="m">threshold 0.30–0.70</text>
+<line x1="822" y1="130" x2="852" y2="130" stroke="#9db0c1" marker-end="url(#ar)"/>
+<rect x="854" y="78" width="128" height="104" rx="8" fill="#0f1720" stroke="#4cc9b0"/>
+<text x="918" y="106" text-anchor="middle" class="t" font-size="13">Mask</text><text x="918" y="126" text-anchor="middle" font-size="11" class="m">IoU 0.50 (3 seeds)</text><text x="918" y="144" text-anchor="middle" font-size="11" class="m">mask-derived boxes:</text><text x="918" y="160" text-anchor="middle" font-size="11" class="m">mAP@0.5 0.275</text>
+<text x="470" y="214" font-size="12" class="m">Loss: focal (α 0.75, γ 2) + Dice, equal weights</text>
+<!-- detection branch -->
+<rect x="456" y="270" width="540" height="250" rx="12" fill="none" stroke="#ef6f6c" stroke-dasharray="5 4"/>
+<text x="470" y="292" class="t" font-size="14" style="fill:#ef6f6c">Detection branch · DETR-style query head</text>
+<rect x="470" y="308" width="130" height="104" rx="8" fill="#16212d" stroke="#26384a"/>
+<text x="535" y="332" text-anchor="middle" class="t" font-size="13">Memory</text><text x="535" y="352" text-anchor="middle" font-size="12" class="m">F4 only (stride 32)</text><text x="535" y="370" text-anchor="middle" font-size="12" class="m">project to 128</text><text x="535" y="388" text-anchor="middle" font-size="12" class="m">learned position enc.</text>
+<line x1="600" y1="360" x2="630" y2="360" stroke="#9db0c1" marker-end="url(#ar)"/>
+<rect x="632" y="308" width="170" height="104" rx="8" fill="#16212d" stroke="#26384a"/>
+<text x="717" y="332" text-anchor="middle" class="t" font-size="13">Transformer decoder</text><text x="717" y="352" text-anchor="middle" font-size="12" class="m">4 layers · 8 heads</text><text x="717" y="370" text-anchor="middle" font-size="12" class="m">50 learned object queries</text><text x="717" y="388" text-anchor="middle" font-size="12" class="m">cross-attention to memory</text>
+<line x1="802" y1="360" x2="832" y2="360" stroke="#9db0c1" marker-end="url(#ar)"/>
+<rect x="834" y="308" width="148" height="104" rx="8" fill="#16212d" stroke="#26384a"/>
+<text x="908" y="332" text-anchor="middle" class="t" font-size="13">Per-query heads</text><text x="908" y="352" text-anchor="middle" font-size="12" class="m">class + no-object</text><text x="908" y="370" text-anchor="middle" font-size="12" class="m">box (cx, cy, w, h)</text><text x="908" y="388" text-anchor="middle" font-size="12" class="m">normalised 0–1</text>
+<text x="470" y="446" font-size="12" class="m">Hungarian matching: class 1.0 + L1 box 5.0 + GIoU 2.0</text>
+<text x="470" y="464" font-size="12" class="m">Loss: cross-entropy (no-object ×0.1) + L1 + GIoU</text>
+<text x="470" y="484" font-size="12" class="m">Targets: tight box of each connected component of the mask</text>
+<text x="470" y="504" font-size="12" style="fill:#ef6f6c">Result: mAP@0.5 below 0.01, also with encoder + auxiliary losses</text>
+<!-- connectors -->
+<path d="M408,150 C430,150 430,130 468,130" fill="none" stroke="#9db0c1" marker-end="url(#ar)"/>
+<path d="M408,390 C430,390 440,360 468,360" fill="none" stroke="#9db0c1" marker-end="url(#ar)"/>
+<!-- joint loss -->
+<rect x="14" y="470" width="130" height="50" rx="8" fill="#0f1720" stroke="#f2b84b"/><text x="79" y="492" text-anchor="middle" class="t" font-size="12" style="fill:#f2b84b">Joint loss</text><text x="79" y="508" text-anchor="middle" font-size="11" class="m">1.0 · L_seg + 1.0 · L_det</text>
+</svg></div>
+<table class="wrap">
+<tr><th>Component</th><th>Setting</th></tr>
+<tr><td>Parameters / cost</td><td>12.87 M parameters, 20.4 GFLOPs and 24.5 ms per 384 × 384 tile (Tesla T4)</td></tr>
+<tr><td>Optimiser</td><td>Adam, learning rate 1e-4, gradient clipping at norm 1.0, up to 15 epochs, early stopping (patience 3) on validation total loss</td></tr>
+<tr><td>Variants tested</td><td>no attention, SE, CBAM, multi-scale detection memory (strides 8, 16, 32), and a v2 head with a 2-layer encoder, learned reference points and auxiliary losses</td></tr>
+<tr><td>Not implemented</td><td>The head is DETR-style and DINO-inspired. It has no complete denoising training or DINO query selection.</td></tr>
+</table>
+</section>
+
+<section id="pipeline">
+<h2>Data pipeline</h2>
+<div class="scroll"><svg class="dg" viewBox="0 0 1000 400" role="img" aria-label="Data pipeline from source images to the single official test evaluation">
+<defs><marker id="ar2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#9db0c1"/></marker></defs>
+<g font-size="12">
+<rect x="14" y="30" width="215" height="140" rx="10" fill="#16212d" stroke="#4cc9b0"/><text x="121" y="54" text-anchor="middle" class="t" font-size="13">1 · Source images</text><text x="121" y="76" text-anchor="middle" class="m">1,944 × 2,592 microscope</text><text x="121" y="94" text-anchor="middle" class="m">photographs, instance masks</text><text x="121" y="112" text-anchor="middle" class="m">1,531 training sources</text><text x="121" y="130" text-anchor="middle" class="m">official validation: 202</text><text x="121" y="148" text-anchor="middle" class="m">official test: 202</text>
+<rect x="268" y="30" width="215" height="140" rx="10" fill="#16212d" stroke="#4cc9b0"/><text x="375" y="54" text-anchor="middle" class="t" font-size="13">2 · Split by source image</text><text x="375" y="76" text-anchor="middle" class="m">20% of sources held out</text><text x="375" y="94" text-anchor="middle" class="m">test size 0.2, seed 42</text><text x="375" y="112" text-anchor="middle" class="m">1,224 train / 307 val sources</text><text x="375" y="134" text-anchor="middle" style="fill:#f2b84b">before any patch is cut</text>
+<rect x="522" y="30" width="215" height="140" rx="10" fill="#16212d" stroke="#4cc9b0"/><text x="629" y="54" text-anchor="middle" class="t" font-size="13">3 · Object-centred patches</text><text x="629" y="76" text-anchor="middle" class="m">384 × 384 pixels</text><text x="629" y="94" text-anchor="middle" class="m">positive: centred on a particle</text><text x="629" y="112" text-anchor="middle" class="m">negative: from background</text><text x="629" y="134" text-anchor="middle" class="m">4,857 train / 1,220 val patches</text><text x="629" y="152" text-anchor="middle" class="m">train ratio 2,444 : 2,413</text>
+<rect x="776" y="30" width="210" height="140" rx="10" fill="#16212d" stroke="#4cc9b0"/><text x="881" y="54" text-anchor="middle" class="t" font-size="13">4 · Labels and augmentation</text><text x="881" y="76" text-anchor="middle" class="m">binary mask per patch</text><text x="881" y="94" text-anchor="middle" class="m">boxes: tight box of each</text><text x="881" y="112" text-anchor="middle" class="m">connected component</text><text x="881" y="134" text-anchor="middle" class="m">h-flip, v-flip, 0/90/180/270°</text>
+<rect x="14" y="230" width="215" height="140" rx="10" fill="#16212d" stroke="#ef6f6c"/><text x="121" y="254" text-anchor="middle" class="t" font-size="13">5 · Training</text><text x="121" y="276" text-anchor="middle" class="m">UDM-Net on 4,857 patches</text><text x="121" y="294" text-anchor="middle" class="m">checkpoint by validation loss</text><text x="121" y="312" text-anchor="middle" class="m">on 1,220 validation patches</text><text x="121" y="334" text-anchor="middle" class="m">three seeds for key models</text>
+<rect x="268" y="230" width="215" height="140" rx="10" fill="#16212d" stroke="#ef6f6c"/><text x="375" y="254" text-anchor="middle" class="t" font-size="13">6 · Full-image inference</text><text x="375" y="276" text-anchor="middle" class="m">384 px tiles, stride 192</text><text x="375" y="294" text-anchor="middle" class="m">130 tiles per image (10 × 13)</text><text x="375" y="312" text-anchor="middle" class="m">masks: average overlaps</text><text x="375" y="330" text-anchor="middle" class="m">boxes: global NMS at 0.5</text>
+<rect x="522" y="230" width="215" height="140" rx="10" fill="#16212d" stroke="#f2b84b"/><text x="629" y="254" text-anchor="middle" class="t" font-size="13">7 · Freeze thresholds</text><text x="629" y="276" text-anchor="middle" class="m">on the official validation set:</text><text x="629" y="294" text-anchor="middle" class="m">mask threshold (best IoU)</text><text x="629" y="312" text-anchor="middle" class="m">confidence (best F1)</text><text x="629" y="330" text-anchor="middle" class="m">mask threshold for boxes</text>
+<rect x="776" y="230" width="210" height="140" rx="10" fill="#0f1720" stroke="#4cc9b0"/><text x="881" y="254" text-anchor="middle" class="t" font-size="13">8 · Official test, once</text><text x="881" y="276" text-anchor="middle" class="m">202 images, 4,574 particles</text><text x="881" y="294" text-anchor="middle" class="m">IoU, Dice, P, R, F1</text><text x="881" y="312" text-anchor="middle" class="m">101-point AP: mAP@0.5</text><text x="881" y="330" text-anchor="middle" class="m">and mAP@0.5:0.95</text>
+</g>
+<g stroke="#9db0c1" marker-end="url(#ar2)" fill="none"><line x1="229" y1="100" x2="266" y2="100"/><line x1="483" y1="100" x2="520" y2="100"/><line x1="737" y1="100" x2="774" y2="100"/><path d="M881,170 L881,200 L121,200 L121,228"/><line x1="229" y1="300" x2="266" y2="300"/><line x1="483" y1="300" x2="520" y2="300"/><line x1="737" y1="300" x2="774" y2="300"/></g>
+</svg></div>
+<h3>How the data flows</h3>
+<ol>
+<li><b>Source images.</b> The microscope photographs are 1,944 × 2,592 pixels, and a particle can fill only a few pixels. Resizing a whole image to a network-sized input makes small particles almost vanish, so whole-image training reaches an IoU of only 0.043.</li>
+<li><b>Split before patching.</b> 20% of the 1,531 training source images are held out before any patch is generated. An earlier version split random patches, which put pieces of one image in both training and validation and made validation scores unreliable.</li>
+<li><b>Patches.</b> 384 × 384 patches are centred on particles (positive) and sampled from background (negative), giving 6,077 patches in total, of which 4,857 are for training and 1,220 for validation.</li>
+<li><b>Labels.</b> The dataset has instance masks and no separate boxes, so the box of every particle is the tight box around its connected component. All detectors share this single-class label space.</li>
+<li><b>Inference on full images.</b> A 1,944 × 2,592 test image becomes 130 overlapping tiles. Segmentation probabilities are averaged where tiles overlap, and detector boxes are merged by one global non-maximum suppression.</li>
+<li><b>No test leakage.</b> Every threshold (mask, confidence, box mask threshold) is chosen on the official validation set and frozen. The official test set is evaluated once.</li>
+</ol>
 </section>
 
 <section id="data">
@@ -186,11 +271,11 @@ h.addEventListener('mousemove',mv);h.addEventListener('touchmove',mv,{passive:tr
 <h2>Links</h2>
 <p>Riya Guha Roy, Ayan Chatterjee, Priyanka Chakraborty.</p>
 <ul>
-<li><a href="https://github.com/riyaguharoy/hybrid-microplastics-udm-net">Code, split manifest and evaluation scripts on GitHub</a></li>
+<li><a href="REPO_URL">Code, split manifest and evaluation scripts on GitHub</a></li>
 <li><a href="PAPER_URL">Paper</a> (add when available)</li>
 </ul>
 </section>
 
-<footer>Hero background: image 00820 of Microplastics-in-Sewage (Lee et al. 2024, CC BY-NC-SA) with ground-truth boxes, and the same image with our model's predicted mask (adapted material, same licence). Data: Microplastics-in-Sewage (Lee et al. 2024, CC BY-NC-SA). Marine Plastic Debris Detection (MIT licence) and Kaggle Marine Debris were used for the additional experiments.</footer>
+<footer>Hero background: images 00948, 00820 and 01441 of Microplastics-in-Sewage (Lee et al. 2024, CC BY-NC-SA) with ground-truth boxes, and the same image with our model's predicted mask (adapted material, same licence). Data: Microplastics-in-Sewage (Lee et al. 2024, CC BY-NC-SA). Marine Plastic Debris Detection (MIT licence) and Kaggle Marine Debris were used for the additional experiments.</footer>
 </body>
 </html>
