@@ -58,7 +58,7 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
 </head>
 <body>
 <nav>
-<a href="#abstract">Abstract</a><a href="#architecture">Architecture</a><a href="#pipeline">Pipeline</a><a href="#data">Data</a><a href="#baselines">Baselines</a><a href="#results">Results</a><a href="#controls">Controls</a><a href="#efficiency">Efficiency</a><a href="#qualitative">Examples</a><a href="#limits">Limitations</a><a href="#links">Links</a>
+<a href="#abstract">Abstract</a><a href="#architecture">Architecture</a><a href="#pipeline">Pipeline</a><a href="#data">Data</a><a href="#baselines">Baselines</a><a href="#results">Results</a><a href="#controls">Controls</a><a href="#efficiency">Efficiency</a><a href="#qualitative">Examples</a><a href="#literature">Literature</a><a href="#limits">Limitations</a><a href="#links">Links</a>
 </nav>
 
 <div class="hero" id="hero">
@@ -254,6 +254,40 @@ h.addEventListener('mousemove',mv);h.addEventListener('touchmove',mv,{passive:tr
 <h2>Examples</h2>
 <figure><img src="assets/fig_qualitative_typical.png" alt="Typical qualitative results" loading="lazy"><figcaption>Typical cases.</figcaption></figure>
 <figure><img src="assets/fig_qualitative_failures.png" alt="Failure cases" loading="lazy"><figcaption>Failure cases.</figcaption></figure>
+</section>
+
+<section id="literature">
+<h2>Literature review</h2>
+<p>We checked 14 candidate papers plus a further list of microplastic-detection papers. Most work falls into three groups: detectors only (YOLO family), segmentation only, or a hand-off from one to the other. We found no paper that trains one shared encoder for segmentation and set-based box detection and tests it against single-task controls under a source-level split.</p>
+<table class="wrap">
+<tr><th>Group</th><th>Work</th><th>Task</th><th>Relation to UDM-Net</th></tr>
+<tr><td rowspan="4">Microplastic segmentation</td><td>Xu &amp; Wang 2024, Sci. Total Environ. 911:168696</td><td>CNN identification and segmentation in urban-water samples</td><td>Segmentation only. Comparable to our U-Net++ branch</td></tr>
+<tr><td>Royer et al. 2024, Front. Environ. Sci. 12:1386292</td><td>Segmentation and categorisation of marine microplastic, open models and data</td><td>Segmentation only. Reference point for the segmentation baselines</td></tr>
+<tr><td>Han et al. 2023, Mar. Environ. Res. (10.1016/j.marenvres.2022.105829)</td><td>Automated characterisation of large marine microplastic particles</td><td>Particle characterisation, not joint detection</td></tr>
+<tr><td>Lee et al. 2024, Microplastics 3(2):264-275</td><td>Sewage microscopy dataset with segmentation and detection labels</td><td><b>Our main dataset.</b> Both label types make the joint study possible</td></tr>
+<tr><td rowspan="3">Detection and segmentation together</td><td>Adherent microplastics, improved YOLOv5 + adaptive perceptual UNet3+, Biomed. Signal Process. Control 95:106399</td><td>Two-stage: detector localises, segmenter refines</td><td>Closest in spirit. Two separate networks in sequence, not one shared encoder. No single-task controls reported in what we read</td></tr>
+<tr><td>Han et al. 2024, J. Environ. Manage. 359:120954</td><td>Deep learning with photoacoustic imaging and automated pre-processing</td><td>Different sensing modality. Background only (details to confirm)</td></tr>
+<tr><td>Miclea et al. 2025, arXiv:2510.18089</td><td>SEM images of filters, YOLO segmentation variants</td><td>Different imaging setting. Notes limited labelled data</td></tr>
+<tr><td rowspan="4">Microplastic detection and classification</td><td>Akkajit et al. 2024, Reg. Stud. Mar. Sci. 80:103880</td><td>YOLOv8 and YOLO-NAS on four morphologies, with augmentation</td><td>Detector only. Reports 99.0% precision on its own split. Not comparable to our source-level test numbers</td></tr>
+<tr><td>Rezvani et al. 2024, arXiv:2409.13688</td><td>MiNa dataset for micro- and nanoplastic object detection</td><td>Dataset and detectors, no segmentation</td></tr>
+<tr><td>RSC Advances 2025, 15:10473</td><td>Mobile-phone microscopy with YOLOv5 for consumer products</td><td>Detector only, low-cost setting</td></tr>
+<tr><td>Leonard et al. 2022, Hazard. Lett. (10.1016/j.hazl.2022.100052)</td><td>Smartphone quantification</td><td>Background on low-cost counting</td></tr>
+<tr><td rowspan="5">Marine litter and macro-debris (marginal)</td><td>Zhu et al. 2024, Sensors 24(8):2483</td><td>YOLOv8-C2f-Faster-EMA, underwater trash</td><td>Detector design only. Different object scale</td></tr>
+<tr><td>YOLOv7t-CEBC 2024, J. Mar. Sci. Eng. 12(4):524; Optimized YOLOv8, Ain Shams Eng. J. 16(1):103227</td><td>Underwater litter detectors</td><td>Macro-debris, not microscopy</td></tr>
+<tr><td>Yang et al. 2024, Mar. Pollut. Bull. 206:116722</td><td>Ship-based camera for floating debris</td><td>Deployment motivation only (details to confirm)</td></tr>
+<tr><td>Ma et al. 2025 (YOLOv12), Yuanwei et al. 2026 (YOLOv11)</td><td>Real-time marine litter and debris detection</td><td>Not verified by us. Marginal even if correct</td></tr>
+<tr><td>Xiao et al. 2026, Water Res.; Okumura et al. 2026, Deep-MAP</td><td>Lightweight detection; classification platform</td><td>Not verified by us. Check before citing</td></tr>
+</table>
+<h3>Novelty of UDM-Net against this literature</h3>
+<ul>
+<li><b>One encoder, two heads, tested head to head.</b> EfficientNetB3 with CBAM feeds a U-Net++ decoder and a DETR-style query head. Prior joint work chains two networks.</li>
+<li><b>Single-task controls.</b> We train a segmentation-only control (3 seeds) and detection baselines (YOLOv11n, YOLOv10n, RT-DETR-L, Faster R-CNN, RetinaNet, EfficientDet-D4, DINO). Most of the papers above present one proposed model, with fewer controlled comparisons.</li>
+<li><b>Leakage-corrected split.</b> Patches are cut after splitting by source image, and the official 202-image test set is used once with thresholds frozen on validation. Several of the papers we read do not state how their train and test sets were separated, so their scores may not transfer to a source-level test.</li>
+<li><b>A negative result.</b> The query head reaches mAP@0.5 below 0.01 on the tiny particles. Boxes derived from the segmentation mask (0.2753) beat it, while DINO (0.3099, 3 seeds) is stronger still. We report this rather than hide it.</li>
+<li><b>Cost and robustness.</b> Parameters, GFLOPs and per-tile latency are measured, and a matched-budget Faster R-CNN control (0.1627 against 0.1461) shows the gap is not a training-budget effect.</li>
+<li><b>Cross-dataset check.</b> Two box-only marine datasets test whether findings depend on the microscope data.</li>
+</ul>
+<p class="note">Numbers from other papers are on different data and splits, so we use them for positioning, not for ranking.</p>
 </section>
 
 <section id="limits">
