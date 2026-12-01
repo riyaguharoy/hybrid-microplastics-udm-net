@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UDM-Net: segmenting and detecting microplastics</title>
+<meta name="description" content="UDM-Net: a shared-backbone multi-task network for segmenting and detecting microplastics in high-resolution images, with a leakage-corrected baseline pipeline and an honest negative result for the query-based detection head.">
+<meta property="og:title" content="UDM-Net: segmenting and detecting microplastics">
+<meta property="og:description" content="A shared encoder for pixel-level and object-level analysis of small, sparse particles. Leakage-corrected baselines and a negative result for the query head.">
+<meta property="og:type" content="website">
+<style>
+:root{--bg:#0f1720;--panel:#16212d;--ink:#e8eef4;--mute:#9db0c1;--line:#26384a;--accent:#4cc9b0;--warn:#f2b84b;--bad:#ef6f6c}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+a{color:var(--accent)}
+nav{position:sticky;top:0;z-index:5;background:rgba(15,23,32,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;gap:18px;padding:12px 20px;overflow-x:auto;white-space:nowrap}
+nav a{color:var(--mute);text-decoration:none;font-size:14px}nav a:hover{color:var(--ink)}
+header,section,footer{max-width:960px;margin:0 auto;padding:44px 20px}
+.eyebrow{color:var(--accent);font-size:13px;letter-spacing:.08em;text-transform:uppercase}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.15;margin:.3em 0}
+h2{font-size:28px;margin:0 0 .6em;border-bottom:1px solid var(--line);padding-bottom:.3em}
+h3{margin-top:1.6em}
+.lead{color:var(--mute);font-size:18px;max-width:760px}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.btn{display:inline-block;padding:10px 18px;border-radius:8px;border:1px solid var(--accent);color:var(--accent);text-decoration:none;font-weight:600}
+.btn.fill{background:var(--accent);color:#0b1218}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:22px 0}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.stat b{display:block;font-size:34px;color:var(--accent)}.stat.bad b{color:var(--bad)}.stat span{color:var(--mute);font-size:14px}
+table{width:100%;border-collapse:collapse;margin:14px 0;font-size:15px;display:block;overflow-x:auto}
+th,td{padding:9px 12px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{color:var(--mute);font-weight:600;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.hl td{background:rgba(76,201,176,.10)}tr.bad td{background:rgba(239,111,108,.10)}
+.note{background:var(--panel);border-left:4px solid var(--warn);padding:12px 16px;border-radius:6px;margin:16px 0;color:var(--mute)}
+figure{margin:22px 0}figure img{width:100%;border-radius:10px;border:1px solid var(--line);background:#fff}
+figcaption{color:var(--mute);font-size:14px;margin-top:8px;font-style:italic}
+ul{padding-left:1.2em}li{margin:.3em 0}
+.diagram{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch;margin:18px 0}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;flex:1 1 170px}
+.box small{display:block;color:var(--mute)}.box.a{border-color:var(--accent)}.box.b{border-color:var(--bad)}
+footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<nav>
+<a href="#abstract">Abstract</a><a href="#architecture">Architecture</a><a href="#data">Data</a><a href="#baselines">Baselines</a><a href="#results">Results</a><a href="#controls">Controls</a><a href="#efficiency">Efficiency</a><a href="#qualitative">Examples</a><a href="#limits">Limitations</a><a href="#links">Links</a>
+</nav>
+
+<header>
+<div class="eyebrow">Master's research · 2026 · manuscript in preparation</div>
+<h1>Can one shared network both <em>segment</em> and <em>detect</em> microplastics?</h1>
+<p class="lead">UDM-Net puts a segmentation branch and a query-based detection branch on one shared encoder. On small, sparse particles in high-resolution images, the shared representation works for segmentation, but the query-based detection head fails. We report both results, with leakage-corrected baselines.</p>
+<div class="btns">
+<a class="btn fill" href="#results">Results</a>
+<a class="btn" href="#abstract">Abstract</a>
+<a class="btn" href="REPO_URL">Code on GitHub</a>
+</div>
+</header>
+
+<section id="abstract">
+<h2>Abstract</h2>
+<p>Plastic pollution in marine and aquatic environments is a growing concern, and microplastics are especially difficult to analyse because particles can occupy only a very small fraction of a high-resolution image. Existing image-based methods typically treat segmentation and detection as separate problems. It is unclear whether a shared representation can support both pixel-level and object-level analysis of such small, sparse particles without weakening either task.</p>
+<p>UDM-Net combines a shared multi-scale CNN encoder (EfficientNetB3 with CBAM/SE attention), a U-Net++ segmentation branch and a query-based transformer detection branch, trained under a joint objective. Segmentation and detection baselines were trained and evaluated on the official, untouched test set of the Microplastics-in-Sewage dataset, using a corrected source-image-level train/validation split.</p>
+<div class="stats">
+<div class="stat"><b>0.043 → 0.41</b><span>segmentation IoU, whole image vs patch-based U-Net++</span></div>
+<div class="stat"><b>0.50</b><span>UDM-Net mean segmentation IoU (three seeds)</span></div>
+<div class="stat bad"><b>&lt; 0.01</b><span>mAP@0.5 of the query-based detection head</span></div>
+<div class="stat"><b>0.275</b><span>mAP@0.5 from boxes of the predicted mask</span></div>
+</div>
+</section>
+
+<section id="architecture">
+<h2>Architecture</h2>
+<div class="diagram">
+<div class="box">Input patch<small>384 × 384, EfficientNetB3 + CBAM/SE</small></div>
+<div class="box">Shared encoder<small>multi-scale features</small></div>
+<div class="box a">Segmentation branch<small>U-Net++ decoder → mask</small></div>
+<div class="box b">Detection branch<small>DETR-style queries → boxes</small></div>
+</div>
+<p>Both branches are trained under one joint loss. At test time, each full-resolution image is cut into overlapping 384-pixel tiles with a stride of 192, the tile outputs are merged, and boxes are mapped back to image coordinates. Detection can also be read from the segmentation branch by taking the tight box around each connected component of the predicted mask.</p>
+</section>
+
+<section id="data">
+<h2>Data and protocol</h2>
+<table>
+<tr><th>Item</th><th class="n">Value</th></tr>
+<tr><td>Main dataset</td><td class="n">Microplastics-in-Sewage (Lee et al. 2024, CC BY-NC-SA)</td></tr>
+<tr><td>Training / validation patches</td><td class="n">4,857 / 1,220 (split by source image before patching)</td></tr>
+<tr><td>Official test set</td><td class="n">202 images, 4,574 particles</td></tr>
+<tr><td>Detection metric</td><td class="n">101-point AP, class-agnostic matching, global NMS 0.5</td></tr>
+<tr><td>Thresholds</td><td class="n">tuned on the official validation set, frozen before the test set was used once</td></tr>
+</table>
+<div class="note">The first version of the split put patches of the same source image in both training and validation. It was corrected before the results below were produced.</div>
+</section>
+
+<section id="baselines">
+<h2>Baselines</h2>
+<ul>
+<li><b>Segmentation:</b> U-Net++, DeepLabV3+, Mask R-CNN (whole-image and patch-based).</li>
+<li><b>Detection:</b> YOLOv11n, YOLOv10n, RT-DETR-L, Faster R-CNN, RetinaNet, EfficientDet-D4 and DINO (ResNet-50, 4-scale).</li>
+<li><b>Two extra box-only datasets</b> (Marine Plastic Debris, Kaggle Marine Debris) test whether the findings depend on the microscope data.</li>
+</ul>
+</section>
+
+<section id="results">
+<h2>Results</h2>
+<h3>Detection on the official test set</h3>
+<table>
+<tr><th>Model</th><th class="n">mAP@0.5</th><th class="n">mAP@0.5:0.95</th></tr>
+<tr><td>YOLOv10n</td><td class="n">0.067</td><td class="n">0.031</td></tr>
+<tr><td>RT-DETR-L</td><td class="n">0.068</td><td class="n">0.030</td></tr>
+<tr><td>YOLOv11n</td><td class="n">0.075</td><td class="n">0.032</td></tr>
+<tr><td>Faster R-CNN R50-FPN</td><td class="n">0.146</td><td class="n">0.050</td></tr>
+<tr><td>RetinaNet R50-FPN</td><td class="n">0.147</td><td class="n">0.042</td></tr>
+<tr><td>Faster R-CNN, matched budget</td><td class="n">0.163</td><td class="n">0.053</td></tr>
+<tr><td>EfficientDet-D4</td><td class="n">0.194</td><td class="n">0.071</td></tr>
+<tr class="hl"><td>DINO (mean of three seeds)</td><td class="n">0.310</td><td class="n">0.149</td></tr>
+<tr class="bad"><td>UDM-Net, query detection head</td><td class="n">0.006</td><td class="n">0.002</td></tr>
+<tr class="hl"><td>UDM-Net-v2, boxes from predicted mask</td><td class="n">0.275</td><td class="n">0.111</td></tr>
+<tr class="hl"><td>Segmentation-only control, boxes from predicted mask</td><td class="n">0.269</td><td class="n">0.113</td></tr>
+</table>
+<p>The mask-derived boxes of UDM-Net rank above the other six baselines and below DINO. The query-based detection head does not learn to detect, even after adding an encoder, reference points and auxiliary losses.</p>
+</section>
+
+<section id="controls">
+<h2>What the controls show</h2>
+<ul>
+<li>The segmentation gain over the 5-epoch baselines comes from the longer training schedule. The same network without the detection loss reaches IoU 0.52 (mean of three seeds), against 0.50 for the joint model.</li>
+<li>Mask-derived detections are just as good without the detection loss (mAP@0.5 0.269), so the joint objective is not needed for them.</li>
+<li>CBAM attention gives no measurable benefit.</li>
+<li>Retraining Faster R-CNN on the same 4,857 patches gives only +0.017 mAP@0.5 (0.146 → 0.163), so the unequal training budget does not explain the gap.</li>
+</ul>
+</section>
+
+<section id="efficiency">
+<h2>Cost of one 384 × 384 tile (Tesla T4, batch 1)</h2>
+<table>
+<tr><th>Model</th><th class="n">Params (M)</th><th class="n">GFLOPs</th><th class="n">ms / tile</th></tr>
+<tr><td>UDM-Net (F4 head)</td><td class="n">12.87</td><td class="n">20.4</td><td class="n">24.5</td></tr>
+<tr><td>YOLOv11n</td><td class="n">2.59</td><td class="n">2.3</td><td class="n">10.3</td></tr>
+<tr><td>RT-DETR-L</td><td class="n">32.81</td><td class="n">42.4</td><td class="n">28.7</td></tr>
+<tr><td>Faster R-CNN R50-FPN</td><td class="n">41.35</td><td class="n">83.1</td><td class="n">36.2</td></tr>
+<tr><td>DINO R50 4-scale (800 px input)</td><td class="n">46.82</td><td class="n">≥ 355.9</td><td class="n">152.2</td></tr>
+</table>
+<p>DINO's GFLOPs are a lower bound, because the compiled deformable-attention kernel is not counted by the PyTorch FLOP counter.</p>
+</section>
+
+<section id="qualitative">
+<h2>Examples</h2>
+<figure><img src="assets/fig_qualitative_typical.png" alt="Typical qualitative results" loading="lazy"><figcaption>Typical cases.</figcaption></figure>
+<figure><img src="assets/fig_qualitative_failures.png" alt="Failure cases" loading="lazy"><figcaption>Failure cases.</figcaption></figure>
+</section>
+
+<section id="limits">
+<h2>Limitations</h2>
+<ul>
+<li>Few repeated runs: three seeds for the control, the F4 model and DINO, and single runs elsewhere.</li>
+<li>Unequal baseline training budgets. Only Faster R-CNN was retrained with a matched budget.</li>
+<li>Sample identifiers are not available, so patches from the same physical sample may be spread across splits.</li>
+<li>Mask-derived boxes are not independent evidence for the detection head.</li>
+<li>The detection branch is DETR-style and DINO-inspired. It is not the full DINO architecture.</li>
+</ul>
+</section>
+
+<section id="links">
+<h2>Links</h2>
+<p>Riya Guha Roy, Ayan Chatterjee, Priyanka Chakraborty.</p>
+<ul>
+<li><a href="REPO_URL">Code, split manifest and evaluation scripts on GitHub</a></li>
+<li><a href="PAPER_URL">Paper</a> (add when available)</li>
+</ul>
+</section>
+
+<footer>Data: Microplastics-in-Sewage (Lee et al. 2024, CC BY-NC-SA). Marine Plastic Debris Detection (MIT licence) and Kaggle Marine Debris were used for the additional experiments.</footer>
+</body>
+</html>
