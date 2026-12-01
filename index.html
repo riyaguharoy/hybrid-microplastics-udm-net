@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>UDM-Net for Small-Particle Segmentation and Detection: A Leakage-Controlled Evaluation of Multi-Task Learning</title>
+<title>UDM-Net: segmenting and detecting microplastics</title>
 <meta name="description" content="UDM-Net: a shared-backbone multi-task network for segmenting and detecting microplastics in high-resolution images, with a leakage-corrected baseline pipeline and an honest negative result for the query-based detection head.">
-<meta property="og:title" content="UDM-Net for Small-Particle Segmentation and Detection: A Leakage-Controlled Evaluation of Multi-Task Learning">
+<meta property="og:title" content="UDM-Net: segmenting and detecting microplastics">
 <meta property="og:description" content="A shared encoder for pixel-level and object-level analysis of small, sparse particles. Leakage-corrected baselines and a negative result for the query head.">
 <meta property="og:type" content="website">
 <style>
@@ -15,7 +15,16 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,-ap
 a{color:var(--accent)}
 nav{position:sticky;top:0;z-index:5;background:rgba(15,23,32,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;gap:18px;padding:12px 20px;overflow-x:auto;white-space:nowrap}
 nav a{color:var(--mute);text-decoration:none;font-size:14px}nav a:hover{color:var(--ink)}
-header,section,footer{max-width:960px;margin:0 auto;padding:44px 20px}
+section,footer{max-width:960px;margin:0 auto;padding:44px 20px}
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line);--x:76%;--y:62%}
+.hero .bg,.hero .bgp{position:absolute;inset:0;background-size:auto 100%;background-position:right center;background-repeat:no-repeat}
+.hero .bg{background-image:url(assets/hero_gt.jpg)}
+.hero .bgp{background-image:url(assets/hero_pred.jpg);-webkit-mask-image:radial-gradient(circle 150px at var(--x) var(--y),#000 55%,transparent 100%);mask-image:radial-gradient(circle 150px at var(--x) var(--y),#000 55%,transparent 100%)}
+.hero .shade{position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,23,32,1) 0%,rgba(15,23,32,1) 52%,rgba(15,23,32,.6) 66%,rgba(15,23,32,0) 84%)}
+.hero header{position:relative;max-width:960px;margin:0 auto;padding:70px 20px 80px}
+.hint{position:relative;max-width:960px;margin:0 auto;padding:0 20px 18px;color:var(--mute);font-size:13px}
+.hint i{color:var(--accent);font-style:normal}
+@media(max-width:800px){.hero .bg,.hero .bgp{background-size:cover;background-position:center}.hero .shade{background:rgba(15,23,32,.84)}}
 .eyebrow{color:var(--accent);font-size:13px;letter-spacing:.08em;text-transform:uppercase}
 h1{font-size:clamp(30px,5vw,46px);line-height:1.15;margin:.3em 0}
 h2{font-size:28px;margin:0 0 .6em;border-bottom:1px solid var(--line);padding-bottom:.3em}
@@ -44,13 +53,11 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
 </head>
 <body>
 <nav>
-<a href="#abstract">Abstract</a><a href="#architecture">Architecture</a>
-<a href="#data">Data</a><a href="#baselines">Baselines</a>
-<a href="#results">Results</a><a href="#controls">Controls</a>
-<a href="#efficiency">Efficiency</a><a href="#qualitative">Examples</a>
-<a href="#limits">Limitations</a><a href="#links">Links</a>
+<a href="#abstract">Abstract</a><a href="#architecture">Architecture</a><a href="#data">Data</a><a href="#baselines">Baselines</a><a href="#results">Results</a><a href="#controls">Controls</a><a href="#efficiency">Efficiency</a><a href="#qualitative">Examples</a><a href="#limits">Limitations</a><a href="#links">Links</a>
 </nav>
 
+<div class="hero" id="hero">
+<div class="bg"></div><div class="bgp"></div><div class="shade"></div>
 <header>
 <div class="eyebrow">Master's research · 2026 · manuscript in preparation</div>
 <h1>Can one shared network both <em>segment</em> and <em>detect</em> microplastics?</h1>
@@ -58,9 +65,17 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
 <div class="btns">
 <a class="btn fill" href="#results">Results</a>
 <a class="btn" href="#abstract">Abstract</a>
-<a class="btn" href="https://github.com/riyaguharoy/hybrid-microplastics-udm-net/">Code on GitHub</a>
+<a class="btn" href="REPO_URL">Code on GitHub</a>
 </div>
 </header>
+<div class="hint">move the cursor: <i>ground truth</i> → <i>model prediction</i></div>
+</div>
+<script>
+(function(){var h=document.getElementById('hero');
+function mv(e){var r=h.getBoundingClientRect(),t=e.touches?e.touches[0]:e;
+h.style.setProperty('--x',(t.clientX-r.left)+'px');h.style.setProperty('--y',(t.clientY-r.top)+'px');}
+h.addEventListener('mousemove',mv);h.addEventListener('touchmove',mv,{passive:true});})();
+</script>
 
 <section id="abstract">
 <h2>Abstract</h2>
@@ -171,11 +186,11 @@ footer{color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
 <h2>Links</h2>
 <p>Riya Guha Roy, Ayan Chatterjee, Priyanka Chakraborty.</p>
 <ul>
-<li><a href="https://github.com/riyaguharoy/hybrid-microplastics-udm-net/">Code, split manifest and evaluation scripts on GitHub</a></li>
-<li><a href="https://www.overleaf.com/project/6aa42a7ca29014ed111d6608">Paper</a> (add when available)</li>
+<li><a href="REPO_URL">Code, split manifest and evaluation scripts on GitHub</a></li>
+<li><a href="PAPER_URL">Paper</a> (add when available)</li>
 </ul>
 </section>
 
-<footer>Data: Microplastics-in-Sewage (Lee et al. 2024, CC BY-NC-SA). Marine Plastic Debris Detection (MIT licence) and Kaggle Marine Debris were used for the additional experiments.</footer>
+<footer>Hero background: image 00820 of Microplastics-in-Sewage (Lee et al. 2024, CC BY-NC-SA) with ground-truth boxes, and the same image with our model's predicted mask (adapted material, same licence). Data: Microplastics-in-Sewage (Lee et al. 2024, CC BY-NC-SA). Marine Plastic Debris Detection (MIT licence) and Kaggle Marine Debris were used for the additional experiments.</footer>
 </body>
 </html>
