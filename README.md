@@ -104,8 +104,6 @@ Environment used: TensorFlow 2.20.0 (UDM-Net), PyTorch 2.10 with CUDA 12.8 (base
 }
 ```
 
-Please also cite the dataset: Lee et al. 2024 (see `data/lee2024_bib_entry.bib`).
-
 ## Licence
 
 Code: MIT, see `LICENSE`. Datasets keep their own licences (see above).
