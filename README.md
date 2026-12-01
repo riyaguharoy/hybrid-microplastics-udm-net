@@ -2,7 +2,7 @@
 
 Code, split manifest and evaluation protocol for the paper on **UDM-Net**, a multi-task network that puts a U-Net++ segmentation branch and a DETR-style, query-based detection branch on one shared EfficientNetB3 encoder (with CBAM attention).
 
-> Project page: `https://riyaguharoy.github.io/hybrid-microplastics-udm-net/` (includes a literature review and novelty comparison) · Paper: manuscript in preparation · Release commit: `COMMIT_HASH` · Checkpoints: `CHECKPOINT_URL`
+> Project page: `https://riyaguharoy.github.io/hybrid-microplastics-udm-net/` (includes a literature review and novelty comparison) · Paper: manuscript in preparation · Release commit: `COMMIT_HASH` · Checkpoints: `https://www.kaggle.com/code/riyaguharoy/hybrid-microplastics-udm-net-ipynb/notebook`
 
 ## Question
 
